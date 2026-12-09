@@ -54,7 +54,7 @@ h1,h2,h3,p { overflow-wrap: break-word; }
   *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }
 }
 
-.studio-create {
+.studio-wise {
   --draft-width: min(776px, calc(100% - 72px));
   --forest: #163300;
   --lime: #9fe870;
@@ -66,25 +66,27 @@ h1,h2,h3,p { overflow-wrap: break-word; }
   color: #454745;
 }
 
-.studio-create .masthead { background: white; border-color: var(--fog); }
-.studio-create .masthead-inner { width: var(--draft-width); min-height: 64px; }
-.studio-create .wordmark {
+.studio-wise .masthead { background: white; border-color: var(--fog); }
+.studio-wise .masthead-inner { width: var(--draft-width); min-height: 64px; }
+.studio-wise .wordmark {
   gap: 9px; color: var(--forest); border-radius: 6px; padding: 2px 3px;
   font: 900 29px/1 var(--sans); letter-spacing: -.045em;
 }
-.studio-create .wordmark:hover, .studio-create .wordmark:focus-visible { background: var(--linen); border-color: var(--forest); }
-.studio-create .wordmark:active { background: #cde7bc; border-color: var(--forest); }
-.studio-create .print-mark { width: 25px; height: 27px; align-items: flex-end; gap: 2px; }
-.studio-create .print-mark i { width: 6px; height: 18px; margin: 0; background: var(--forest); }
-.studio-create .print-mark i:nth-child(2) { height: 21px; }
-.studio-create .print-mark i:nth-child(3) { height: 24px; }
-.studio-create :is(button, a, input, textarea):focus-visible { border-color: var(--forest); box-shadow: none; }
+.studio-wise .wordmark:hover, .studio-wise .wordmark:focus-visible { background: var(--linen); border-color: var(--forest); }
+.studio-wise .wordmark:active { background: #cde7bc; border-color: var(--forest); }
+.studio-wise .print-mark { width: 25px; height: 27px; align-items: flex-end; gap: 2px; }
+.studio-wise .print-mark i { width: 6px; height: 18px; margin: 0; background: var(--forest); }
+.studio-wise .print-mark i:nth-child(2) { height: 21px; }
+.studio-wise .print-mark i:nth-child(3) { height: 24px; }
+.studio-wise :is(button, a, input, textarea):focus-visible { border-color: var(--forest); box-shadow: none; }
+.studio-editor { --draft-width: min(936px, calc(100% - 72px)); }
+.studio-location { margin-left: auto; font-size: .875rem; font-weight: 600; color: var(--slate); }
 @media (max-width: 650px) {
-  .studio-create { --draft-width: calc(100% - 32px); }
-  .studio-create .masthead-inner { min-height: 51px; }
-  .studio-create .wordmark { font-size: 25px; }
-  .studio-create .print-mark { transform: scale(.85) skewY(-12deg); transform-origin: left center; margin-right: -3px; }
+  .studio-wise { --draft-width: calc(100% - 32px); }
+  .studio-wise .masthead-inner { min-height: 51px; }
+  .studio-wise .wordmark { font-size: 25px; }
+  .studio-wise .print-mark { transform: scale(.85) skewY(-12deg); transform-origin: left center; margin-right: -3px; }
 }
 @media (forced-colors: active) {
-  .studio-create :is(button, a, input, textarea):focus-visible { border-color: Highlight; }
+  .studio-wise :is(button, a, input, textarea):focus-visible { border-color: Highlight; }
 }

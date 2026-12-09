@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUpRight, Check, Globe2, RefreshCw, Save } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, FileText, RefreshCw } from 'lucide-react'
 import {
   extractDraft, getEditor, getEditorCover, publishEvent, saveDraft, type EditorView,
 } from '@/entities/event'
@@ -7,6 +7,7 @@ import { HttpError } from '@/shared/api'
 import { cardFromFields, draftChanged, fieldsFromCard, problemLabel } from '../model/form'
 import { useLivePreviews } from '../model/live-previews'
 import { EventFields } from './card-fields'
+import { EditorTabs, type EditorTab } from './editor-tabs'
 import { Previews } from './previews'
 
 function message(reason: unknown) {
@@ -25,16 +26,17 @@ export function ExistingAnnouncement({ id }: { id: string }) {
     return () => { active = false }
   }, [id, attempt])
   if (view) return <Workspace initial={view} />
-  return <main className="ae-page"><h1>Редактор анонса</h1>
-    {error ? <div className="ae-panel ae-blank"><p className="ae-alert" role="alert">{error}</p>
+  return <main className="ae-page ae-blank"><h1>Редактор анонса</h1>
+    {error ? <div className="ae-stack"><p className="ae-alert" role="alert">{error}</p>
       <button className="ae-button ae-secondary" onClick={() => { setError(''); setAttempt(n => n + 1) }}>Попробовать снова</button>
-      <a className="ae-text-button" href="/">Создать новый анонс</a></div>
+      <a className="ae-link-button" href="/">Создать новый анонс</a></div>
       : <p role="status">Загружаем карточку…</p>}
   </main>
 }
 
 function Workspace({ initial }: { initial: EditorView }) {
   const [view, setView] = useState(initial)
+  const [tab, setTab] = useState<EditorTab>('data')
   const [fields, setFields] = useState(() => fieldsFromCard(initial.card))
   const [source, setSource] = useState(initial.sourceText)
   const [busy, setBusy] = useState(false)
@@ -100,11 +102,22 @@ function Workspace({ initial }: { initial: EditorView }) {
 
   const canSave = !busy && !conflict && !!card && (fieldsDirty || sourceProblem)
   const canPublish = !dirty && !busy && !conflict && !view.needsClarification.length && view.revision !== view.publishedRevision
+  const status = !hasPublic ? 'Черновик' : dirty || view.publishedRevision !== view.revision ? 'Есть изменения' : 'Опубликовано'
+  const publishHint = fieldsDirty ? 'Перед выпуском сохраните изменения карточки.'
+    : sourceDirty ? 'Перед выпуском разберите изменённый исходный текст.'
+    : view.needsClarification.length ? 'Для публикации уточните данные.' : ''
 
   return (
     <main className="ae-page">
-      <div className="ae-intro ae-intro--editor"><h1>Редактор анонса</h1>
-        <p>Проверьте карточку, затем выпустите страницу мероприятия.</p></div>
+      <header className="ae-hero">
+        <div className="ae-identity">
+          <div className="ae-meta"><span className="ae-status">{status}</span><span>Версия {view.revision}</span></div>
+          <h1>{view.card.title.trim() || 'Анонс без названия'}</h1>
+        </div>
+        {cover && <img className="ae-hero-cover" src={cover} alt="Обложка мероприятия" />}
+      </header>
+      {coverError && <p className="ae-alert" role="alert">Не удалось загрузить обложку.{' '}
+        <button type="button" className="ae-link-button" onClick={() => { setCoverError(false); setCoverAttempt(n => n + 1) }}>Повторить загрузку</button></p>}
       {conflict && <section className="ae-conflict" aria-label="Конфликт версий">
         <h2>Карточку изменили в другом окне</h2>
         <p>Ваш ввод сохранён в этой форме. Загрузите свежую версию для сравнения.</p>
@@ -115,66 +128,67 @@ function Workspace({ initial }: { initial: EditorView }) {
             <dt>Когда и где</dt><dd>{[latest.card.date, latest.card.time, latest.card.timeZone, latest.card.location].filter(Boolean).join(' · ') || 'Требует уточнения'}</dd>
             <dt>Тарифы</dt><dd>{fieldsFromCard(latest.card).tariffs.map(tariff => [tariff.label, tariff.price + ' ₽', tariff.condition].filter(Boolean).join(' · ')).join('; ') || 'Требуют уточнения'}</dd>
             <dt>Исходный текст</dt><dd className="ae-source-copy">{latest.sourceText}</dd></dl>
-          <button type="button" className="ae-button ae-secondary" onClick={() => {
+          <button type="button" className="ae-button ae-secondary" disabled={busy} onClick={() => {
             applySnapshot(latest, true); setConflict(false); setLatest(undefined); setNotice('Загружена актуальная версия.')
           }}>Заменить мои правки этой версией</button>
         </div>}
       </section>}
       {error && <p className="ae-alert" role="alert">{error}</p>}
       <div role="status" className={notice ? 'ae-notice' : ''}>{notice}</div>
-      <div className="ae-workspace-grid">
-        <div className="ae-stack">
-          <section className="ae-panel ae-card" aria-labelledby="card-title">
-            <div className="ae-panel-heading"><h2 id="card-title">Карточка мероприятия</h2>
-              <span className="ae-version">Версия {view.revision}</span></div>
-            {view.needsClarification.length > 0 && <div className="ae-clarify">
-              <strong>Требует уточнения</strong><ul>{view.needsClarification.map(issue =>
-                <li key={issue}>{problemLabel(issue)}</li>)}</ul></div>}
-            <EventFields fields={fields} disabled={busy} onChange={next => { setFields(next); setNotice('') }} />
-            {!card && <p className="ae-note ae-danger">Укажите стоимость каждого тарифа в рублях. Допустимо до двух цифр после запятой.</p>}
-            <div className="ae-form-actions">
-              <button type="button" className="ae-button ae-secondary" disabled={!canSave} onClick={() => run(async () => {
-                if (!card) return
-                applySnapshot(await saveDraft(view.id, view.revision, card), false)
-                setNotice('Изменения карточки сохранены.')
-              })}><Save size={16} aria-hidden="true" />Сохранить изменения</button>
-              {fieldsDirty && <span className="ae-dirty">Есть несохранённые изменения</span>}
+      <EditorTabs active={tab} onSelect={setTab} />
+      <div role="tabpanel" id="panel-data" aria-labelledby="tab-data" hidden={tab !== 'data'}>
+        <section aria-label="Карточка мероприятия">
+          {view.needsClarification.length > 0 && <div className="ae-clarify">
+            <strong>Требует уточнения</strong><ul>{view.needsClarification.map(issue =>
+              <li key={issue}>{problemLabel(issue)}</li>)}</ul></div>}
+          <EventFields key={view.revision} fields={fields} disabled={busy} onChange={next => { setFields(next); setNotice('') }} />
+          {!card && <p className="ae-alert">Укажите стоимость каждого тарифа в рублях. Допустимо до двух цифр после запятой.</p>}
+          <div className="ae-save">
+            <button type="button" className="ae-button ae-primary" disabled={!canSave} onClick={() => run(async () => {
+              if (!card) return
+              applySnapshot(await saveDraft(view.id, view.revision, card), false)
+              setNotice('Изменения карточки сохранены.')
+            })}>Сохранить изменения</button>
+            {fieldsDirty && <span className="ae-note">Есть несохранённые изменения</span>}
+          </div>
+        </section>
+        <details className="ae-source" open={sourceProblem || undefined}>
+          <summary><FileText size={18} aria-hidden="true" /><span id="source-heading">Исходный текст</span>
+            {sourceDirty && <small>Изменён</small>}<ChevronDown size={18} aria-hidden="true" /></summary>
+          <div className="ae-inputs">
+            <div className="ae-field">
+              <textarea aria-labelledby="source-heading" rows={5} value={source} disabled={busy} onChange={e => { setSource(e.target.value); setNotice('') }} />
             </div>
-          </section>
-          <section className="ae-panel ae-source" aria-labelledby="source-title">
-            <div className="ae-panel-heading"><h2 id="source-title">Обновить из текста</h2></div>
-            <p className="ae-note">Для переноса встречи укажите новые данные и разберите текст заново.</p>
-            <div className="ae-field"><label htmlFor="edit-source">Исходный текст</label>
-              <textarea id="edit-source" rows={5} value={source} disabled={busy} onChange={e => { setSource(e.target.value); setNotice('') }} />
-            </div>
-            <div className="ae-form-actions">
+            <div className="ae-actions">
               <button type="button" className="ae-button ae-secondary" disabled={busy || conflict || fieldsDirty || !sourceDirty || !source.trim()}
                 onClick={() => run(async () => {
                   applySnapshot(await extractDraft(view.id, view.revision, source), true)
                   setNotice('Текст разобран. Проверьте обновлённую карточку.')
                 })}><RefreshCw size={16} aria-hidden="true" />Разобрать текст заново</button>
-              {sourceDirty && <span className="ae-dirty">Исходный текст изменён</span>}
             </div>
             {sourceDirty && fieldsDirty && <p className="ae-note">Сначала сохраните изменения в карточке.</p>}
-          </section>
-        </div>
-        <div className="ae-stack">
-          <section className="ae-panel ae-release" aria-labelledby="publish-title">
-            <div className="ae-panel-heading"><h2 id="publish-title">Публичная страница</h2><Globe2 size={21} aria-hidden="true" /></div>
-            <p className="ae-release-state">{hasPublic ? 'Опубликована версия ' + view.publishedRevision : 'Страница ещё не опубликована'}</p>
+          </div>
+        </details>
+      </div>
+      <div role="tabpanel" id="panel-preview" aria-labelledby="tab-preview" hidden={tab !== 'preview'}>
+        <section className="ae-release" aria-labelledby="publish-title">
+          <div className="ae-release-info">
+            <h2 id="publish-title">Публичная страница</h2>
+            <p className="ae-note">{hasPublic ? 'Опубликована версия ' + view.publishedRevision : 'Страница ещё не опубликована'}</p>
             {hasPublic && <a className="ae-public-link" href={view.publicPath} target="_blank" rel="noreferrer">
               Открыть страницу мероприятия<ArrowUpRight size={16} aria-hidden="true" /></a>}
             {hasPublic && view.publishedRevision !== view.revision && <p className="ae-note">Посетители видят прежнюю версию до следующего выпуска.</p>}
-            {dirty && <p className="ae-note">Перед выпуском примените изменения в редакторе.</p>}
-            <button type="button" className="ae-button ae-primary" disabled={!canPublish}
-              onClick={() => run(async () => {
-                applySnapshot(await publishEvent(view.id, view.revision), true); setNotice('Страница мероприятия опубликована.')
-              })}><Check size={17} aria-hidden="true" />Опубликовать страницу</button>
-          </section>
-          {coverError && <p className="ae-alert" role="alert">Не удалось загрузить обложку.{' '}
-            <button type="button" className="ae-inline-button" onClick={() => { setCoverError(false); setCoverAttempt(n => n + 1) }}>Повторить загрузку</button></p>}
-          <Previews formats={view.previews} state={previews} cover={cover} onRetry={retryPreviews} />
-        </div>
+            {publishHint && <p className="ae-note">{publishHint}{' '}
+              <button className="ae-link-button" type="button" onClick={() => {
+                setTab('data'); document.getElementById('tab-data')?.focus()
+              }}>К данным</button></p>}
+          </div>
+          <button type="button" className="ae-button ae-primary" disabled={!canPublish}
+            onClick={() => run(async () => {
+              applySnapshot(await publishEvent(view.id, view.revision), true); setNotice('Страница мероприятия опубликована.')
+            })}>Опубликовать страницу<ArrowUpRight size={17} aria-hidden="true" /></button>
+        </section>
+        <Previews formats={view.previews} state={previews} cover={cover} onRetry={retryPreviews} />
       </div>
     </main>
   )
