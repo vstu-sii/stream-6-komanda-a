@@ -9,25 +9,41 @@ import (
 )
 
 const monthNames = "января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря"
+const ordinalSuffix = `(?:[-‑](?:го|е|й|м))?`
+const shortDay = `\d{1,2}` + ordinalSuffix
+const namedDate = shortDay + `\s+(?:` + monthNames + `)(?:\s+\d{4}(?:\s+года)?)?`
+const numericDate = `(?:\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}(?:[./]\d{4})?)`
+const calendarDate = `(?:` + namedDate + `|` + numericDate + `)`
+const dayOrDate = `(?:` + calendarDate + `|` + shortDay + `)`
+const dateSeparator = `(?:по|до|или|либо|и|[–—-])`
+
+const windowSubject = `(?:регистраци[яию]|запис[ьи]|зарегистрироваться|зарегистрируйтесь|при[её]м\s+заявок|подать\s+заявку|оплат[аеуы](?:\s+(?:билетов|билета|за\s+участие))?|оплатить|оплатите)`
+const windowAction = `(?:открыт[аы]?|доступн[аы]?|пройд[её]т|проходит|заканчивается|начинается|закрывается|выбираем)`
+const dateWindow = dayOrDate + `(?:\s*(?:на|` + dateSeparator + `)\s*` + dayOrDate + `)?`
+const windowAfterSubject = windowSubject + `\s*(?:[:—-]\s*)?(?:` + windowAction + `\s+)?(?:(?:с|со|до|по|между|на)\s+)?` + dateWindow
+const windowBeforeSubject = `(?:с|со|до|по|между)\s+` + dateWindow + `\s+` + windowAction + `\s+` + windowSubject
+
 const dateSubject = `(?i)(?:дат[ау]|день)\s*[:—-]?\s*`
 
 var (
-	months        = strings.Split(monthNames, "|")
-	dateWords     = regexp.MustCompile(`(?i)\b(\d{1,2})\s+(` + monthNames + `)\s+(\d{4})\b`)
-	datesISO      = regexp.MustCompile(`\b\d{4}-\d{2}-\d{2}\b`)
-	datesDMY      = regexp.MustCompile(`\b(\d{1,2})[./](\d{1,2})[./](\d{4})\b`)
-	dateRange     = regexp.MustCompile(`(?i)\b\d{1,2}\s*(?:или|либо|[–—-])\s*\d{1,2}\s+(?:` + monthNames + `)`)
-	relativeDate  = regexp.MustCompile(`(?i)(?:завтра|сегодня|послезавтра|выходн|суббот|воскресен|понедельник|вторник|среду|четверг|пятниц|следующ\p{L}* недел|дат[ау]\s*[:—-]|\b\d{1,2}\s+(?:` + monthNames + `))`)
-	pendingDate   = regexp.MustCompile(dateSubject + pendingValue)
-	unchangedDate = regexp.MustCompile(dateSubject + sameValue)
-	dateFromTo    = regexp.MustCompile(`(?i)(?:^|\s)с\s+\d[\d\s\p{L}./-]{0,55}?\s+на\s+`)
-	transferFrom  = regexp.MustCompile(`(?i)перено\p{L}*[^\n]*?\sс\s+(?:\d{4}-|\d{1,2}(?:[./]|\s+(?:` + monthNames + `)))`)
-	clockFromTo   = regexp.MustCompile(`(?i)(?:^|\s)с\s+\d{1,2}:\d{2}\s+на\s+`)
-	clockPattern  = regexp.MustCompile(`\b\d{1,2}:\d{2}\b`)
-	unknownTime   = regexp.MustCompile(`(?i)(?:время|начало)\s*(?:[:—-]|уточн|неизвест)`)
+	months         = strings.Split(monthNames, "|")
+	dateWords      = regexp.MustCompile(`(?i)\b(\d{1,2})` + ordinalSuffix + `\s+(` + monthNames + `)\s+(\d{4})\b`)
+	datesISO       = regexp.MustCompile(`\b\d{4}-\d{2}-\d{2}\b`)
+	datesDMY       = regexp.MustCompile(`\b(\d{1,2})[./](\d{1,2})[./](\d{4})\b`)
+	dateRange      = regexp.MustCompile(`(?i)\b` + dayOrDate + `\s*` + dateSeparator + `\s*` + calendarDate)
+	auxiliaryDates = regexp.MustCompile(`(?i)(?:` + windowAfterSubject + `|` + windowBeforeSubject + `)`)
+	relativeDate   = regexp.MustCompile(`(?i)(?:завтра|сегодня|послезавтра|выходн|суббот|воскресен|понедельник|вторник|среду|четверг|пятниц|следующ\p{L}* недел|дат[ау]\s*[:—-]|\b` + namedDate + `|перено\p{L}*[^.!?\n]{0,80}\s+на\s+\d{1,2}[./]\d{1,2}\b)`)
+	pendingDate    = regexp.MustCompile(dateSubject + pendingValue)
+	unchangedDate  = regexp.MustCompile(dateSubject + sameValue)
+	dateFromTo     = regexp.MustCompile(`(?i)(?:^|\s)с\s+\d[\d\s\p{L}./-]{0,55}?\s+на\s+`)
+	transferFrom   = regexp.MustCompile(`(?i)перено\p{L}*[^\n]*?\sс\s+` + calendarDate)
+	clockFromTo    = regexp.MustCompile(`(?i)(?:^|\s)с\s+\d{1,2}:\d{2}\s+на\s+`)
+	clockPattern   = regexp.MustCompile(`\b\d{1,2}:\d{2}\b`)
+	unknownTime    = regexp.MustCompile(`(?i)(?:время|начало)\s*(?:[:—-]|уточн|неизвест)`)
 )
 
 func extractDate(text string) (string, bool) {
+	text = auxiliaryDates.ReplaceAllString(text, " ")
 	if pendingDate.MatchString(text) {
 		return "", true
 	}
