@@ -2,3 +2,7 @@
 .etask/runs/
 node_modules/
 dist/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite-journal
