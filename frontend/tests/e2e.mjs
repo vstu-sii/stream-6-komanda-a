@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { withStudio } from './e2e-services.mjs'
+import { checkAnnouncementRelease } from './announcement-release.mjs'
 
 const fixtures = path.resolve(import.meta.dirname, '../../testdata/et-1')
 const examples = JSON.parse(await readFile(path.join(fixtures, 'announcements.json'), 'utf8'))
@@ -218,5 +219,7 @@ await withStudio(async (browser, origin) => {
   assert.equal(await reopened.getByLabel('Стоимость тарифа 1, ₽', { exact: true }).inputValue(), '2750')
   assert.deepEqual(visitorPrivateRequests, [], 'Посетитель обращался к интерфейсу редактора или посылал ключ')
   assert.deepEqual(errors, [], 'Ошибки JavaScript или HTTP 5xx')
-  console.log('Браузерный сценарий пройден: два тарифа, пять форматов, перенос, выпуск и доступ посетителя.')
+  await checkAnnouncementRelease(browser, origin, examples.cases.find(item => item.id === 'ordinary'),
+    path.join(fixtures, examples.image), examples.profileIds)
+  console.log('Пройдены обычный выпуск, пять форматов, перенос и блокировка посторонней ссылки.')
 })
