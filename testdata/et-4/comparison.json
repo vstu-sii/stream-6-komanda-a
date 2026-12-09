@@ -1,0 +1,485 @@
+{
+  "model": "qwen2.5-1.5b-instruct-q4_k_m",
+  "totals": {
+    "additional": {
+      "model": {
+        "cases": 7,
+        "matchedFields": 15,
+        "exactCards": 0,
+        "exactAmounts": 1,
+        "exactClarifications": 0,
+        "invalidOutputs": 0,
+        "fields": {"date": 6, "location": 0, "tariffs": 0, "time": 6, "timeZone": 0, "title": 3}
+      },
+      "rules": {
+        "cases": 7,
+        "matchedFields": 23,
+        "exactCards": 0,
+        "exactAmounts": 7,
+        "exactClarifications": 1,
+        "invalidOutputs": 0,
+        "fields": {"date": 7, "location": 2, "tariffs": 1, "time": 5, "timeZone": 3, "title": 5}
+      }
+    },
+    "control": {
+      "model": {
+        "cases": 3,
+        "matchedFields": 8,
+        "exactCards": 0,
+        "exactAmounts": 1,
+        "exactClarifications": 0,
+        "invalidOutputs": 0,
+        "fields": {"date": 2, "location": 0, "tariffs": 1, "time": 3, "timeZone": 1, "title": 1}
+      },
+      "rules": {
+        "cases": 3,
+        "matchedFields": 18,
+        "exactCards": 3,
+        "exactAmounts": 3,
+        "exactClarifications": 3,
+        "invalidOutputs": 0,
+        "fields": {"date": 3, "location": 3, "tariffs": 3, "time": 3, "timeZone": 3, "title": 3}
+      }
+    }
+  },
+  "rows": [
+    {
+      "group": "control",
+      "id": "ordinary",
+      "methods": {
+        "model": {
+          "card": {
+            "title": "Мастерская «Ритм недели»",
+            "date": "2026-12-14",
+            "time": "18:30",
+            "timeZone": "Волгоградский час",
+            "location": "учебная студия, зал «Маяк»",
+            "tariffs": [
+              {"label": "участие", "amountMinor": 1200, "currency": "RUB", "condition": "все"}
+            ]
+          },
+          "elapsedMs": 1348.597,
+          "matches": {"date": true, "location": false, "tariffs": false, "time": true, "timeZone": false, "title": false},
+          "amountsMatch": false,
+          "needsClarification": ["timeZone"],
+          "clarificationsMatch": false
+        },
+        "rules": {
+          "card": {
+            "title": "Ритм недели",
+            "date": "2026-12-14",
+            "time": "18:30",
+            "timeZone": "Europe/Volgograd",
+            "location": "Учебная студия, зал «Маяк»",
+            "tariffs": [
+              {"label": "Общий", "amountMinor": 120000, "currency": "RUB", "condition": "Для всех участников"}
+            ]
+          },
+          "elapsedMs": 0.535,
+          "matches": {"date": true, "location": true, "tariffs": true, "time": true, "timeZone": true, "title": true},
+          "amountsMatch": true,
+          "needsClarification": [],
+          "clarificationsMatch": true
+        }
+      }
+    },
+    {
+      "group": "control",
+      "id": "two-prices",
+      "methods": {
+        "model": {
+          "card": {
+            "title": "Групповая встреча «Просить о поддержке»",
+            "date": "2026-12-18",
+            "time": "19:00",
+            "timeZone": "Волгоградский час (ВГЗ)",
+            "location": "учебная студия, зал «Круг»",
+            "tariffs": [
+              {"label": "общий тариф", "amountMinor": 2500, "currency": "RUB", "condition": "без студенческой льготы"},
+              {"label": "студенческий тариф", "amountMinor": 2000, "currency": "RUB", "condition": "студенческий тариф"}
+            ]
+          },
+          "elapsedMs": 1509.733,
+          "matches": {"date": true, "location": false, "tariffs": false, "time": true, "timeZone": false, "title": false},
+          "amountsMatch": false,
+          "needsClarification": ["timeZone"],
+          "clarificationsMatch": false
+        },
+        "rules": {
+          "card": {
+            "title": "Просить о поддержке",
+            "date": "2026-12-18",
+            "time": "19:00",
+            "timeZone": "Europe/Volgograd",
+            "location": "Учебная студия, зал «Круг»",
+            "tariffs": [
+              {"label": "Общий", "amountMinor": 250000, "currency": "RUB", "condition": "Для участников без студенческой льготы"},
+              {"label": "Студенческий", "amountMinor": 200000, "currency": "RUB", "condition": "При предъявлении студенческого билета"}
+            ]
+          },
+          "elapsedMs": 0.516,
+          "matches": {"date": true, "location": true, "tariffs": true, "time": true, "timeZone": true, "title": true},
+          "amountsMatch": true,
+          "needsClarification": [],
+          "clarificationsMatch": true
+        }
+      }
+    },
+    {
+      "group": "control",
+      "id": "reschedule",
+      "methods": {
+        "model": {
+          "card": {
+            "title": "Как выделить время на отдых",
+            "date": "2026-12-15",
+            "time": "16:00",
+            "timeZone": "Europe/Volgograd",
+            "location": "Учебная студия, зал «Лён'",
+            "tariffs": [
+              {"label": "Общий", "amountMinor": 150000, "currency": "RUB", "condition": "Для всех участников"}
+            ]
+          },
+          "elapsedMs": 963.493,
+          "matches": {"date": false, "location": false, "tariffs": true, "time": true, "timeZone": true, "title": true},
+          "amountsMatch": true,
+          "needsClarification": [],
+          "clarificationsMatch": false
+        },
+        "rules": {
+          "card": {
+            "title": "Как выделить время на отдых",
+            "date": "",
+            "time": "16:00",
+            "timeZone": "Europe/Volgograd",
+            "location": "Учебная студия, зал «Лён»",
+            "tariffs": [
+              {"label": "Общий", "amountMinor": 150000, "currency": "RUB", "condition": "Для всех участников"}
+            ]
+          },
+          "elapsedMs": 1.801,
+          "matches": {"date": true, "location": true, "tariffs": true, "time": true, "timeZone": true, "title": true},
+          "amountsMatch": true,
+          "needsClarification": ["date"],
+          "clarificationsMatch": true
+        }
+      },
+      "afterClarification": {
+        "model": {
+          "card": {
+            "title": "Как выделить время на отдых",
+            "date": "2026-12-20",
+            "time": "16:00",
+            "timeZone": "Europe/Volgograd",
+            "location": "Учебная студия, зал «Лён'",
+            "tariffs": [
+              {"label": "Общий", "amountMinor": 150000, "currency": "RUB", "condition": "Для всех участников"}
+            ]
+          },
+          "elapsedMs": 991.456,
+          "matches": {"date": true, "location": false, "tariffs": true, "time": true, "timeZone": true, "title": true},
+          "amountsMatch": true,
+          "needsClarification": [],
+          "clarificationsMatch": true
+        },
+        "rules": {
+          "card": {
+            "title": "Как выделить время на отдых",
+            "date": "2026-12-20",
+            "time": "16:00",
+            "timeZone": "Europe/Volgograd",
+            "location": "Учебная студия, зал «Лён»",
+            "tariffs": [
+              {"label": "Общий", "amountMinor": 150000, "currency": "RUB", "condition": "Для всех участников"}
+            ]
+          },
+          "elapsedMs": 0.716,
+          "matches": {"date": true, "location": true, "tariffs": true, "time": true, "timeZone": true, "title": true},
+          "amountsMatch": true,
+          "needsClarification": [],
+          "clarificationsMatch": true
+        }
+      }
+    },
+    {
+      "group": "additional",
+      "id": "evening-free-entry",
+      "methods": {
+        "model": {
+          "card": {
+            "title": "Открытая встреча «Как попросить о паузе»",
+            "date": "2027-01-23",
+            "time": "15:00",
+            "timeZone": "Волгоградский",
+            "location": "Точка",
+            "tariffs": [
+              {"label": "вход свободный", "amountMinor": 0, "currency": "RUB", "condition": "free"}
+            ]
+          },
+          "elapsedMs": 914.75,
+          "matches": {"date": true, "location": false, "tariffs": false, "time": false, "timeZone": false, "title": false},
+          "amountsMatch": true,
+          "needsClarification": ["timeZone"],
+          "clarificationsMatch": false
+        },
+        "rules": {
+          "card": {
+            "title": "",
+            "date": "2027-01-23",
+            "time": "",
+            "timeZone": "Europe/Volgograd",
+            "location": "",
+            "tariffs": [
+              {"label": "Общий", "amountMinor": 0, "currency": "RUB", "condition": "Для всех участников"}
+            ]
+          },
+          "elapsedMs": 1.027,
+          "matches": {"date": true, "location": false, "tariffs": false, "time": false, "timeZone": true, "title": false},
+          "amountsMatch": true,
+          "needsClarification": ["title", "time", "location"],
+          "clarificationsMatch": false
+        }
+      }
+    },
+    {
+      "group": "additional",
+      "id": "early-or-door",
+      "methods": {
+        "model": {
+          "card": {
+            "title": "«Договориться о тишине»",
+            "date": "2027-02-05",
+            "time": "19:15",
+            "timeZone": "Москва",
+            "location": "Волна",
+            "tariffs": [
+              {"label": "билет", "amountMinor": 1800, "currency": "RUB", "condition": "до 4 февраля"},
+              {"label": "билет", "amountMinor": 2300, "currency": "RUB", "condition": "в день встречи"}
+            ]
+          },
+          "elapsedMs": 1182.303,
+          "matches": {"date": true, "location": false, "tariffs": false, "time": true, "timeZone": false, "title": false},
+          "amountsMatch": false,
+          "needsClarification": ["timeZone"],
+          "clarificationsMatch": false
+        },
+        "rules": {
+          "card": {
+            "title": "Договориться о тишине",
+            "date": "2027-02-05",
+            "time": "19:15",
+            "timeZone": "",
+            "location": "",
+            "tariffs": [
+              {"label": "Общий", "amountMinor": 180000, "currency": "RUB", "condition": "При оплате до 4 февраля включительно"},
+              {"label": "Общий", "amountMinor": 230000, "currency": "RUB", "condition": "В день встречи"}
+            ]
+          },
+          "elapsedMs": 1.006,
+          "matches": {"date": true, "location": false, "tariffs": false, "time": true, "timeZone": false, "title": true},
+          "amountsMatch": true,
+          "needsClarification": ["timeZone", "location"],
+          "clarificationsMatch": false
+        }
+      }
+    },
+    {
+      "group": "additional",
+      "id": "doors-before-start",
+      "methods": {
+        "model": {
+          "card": {
+            "title": "Мастерская «Разговор без спешки»",
+            "date": "2027-02-11",
+            "time": "18:10",
+            "timeZone": "Екатеринбургский час",
+            "location": "учебная библиотека, зал «Клён»",
+            "tariffs": [
+              {"label": "950 рублей", "amountMinor": 950, "currency": "RUB", "condition": "единый билет"}
+            ]
+          },
+          "elapsedMs": 1047.539,
+          "matches": {"date": true, "location": false, "tariffs": false, "time": true, "timeZone": false, "title": false},
+          "amountsMatch": false,
+          "needsClarification": ["timeZone"],
+          "clarificationsMatch": false
+        },
+        "rules": {
+          "card": {
+            "title": "Разговор без спешки",
+            "date": "2027-02-11",
+            "time": "",
+            "timeZone": "",
+            "location": "",
+            "tariffs": [
+              {"label": "Общий", "amountMinor": 95000, "currency": "RUB", "condition": "Для всех участников"}
+            ]
+          },
+          "elapsedMs": 1.173,
+          "matches": {"date": true, "location": false, "tariffs": false, "time": false, "timeZone": false, "title": true},
+          "amountsMatch": true,
+          "needsClarification": ["time", "timeZone", "location"],
+          "clarificationsMatch": false
+        }
+      }
+    },
+    {
+      "group": "additional",
+      "id": "whole-pair-price",
+      "methods": {
+        "model": {
+          "card": {
+            "title": "Слушать вдвоём",
+            "date": "2027-02-26",
+            "time": "20:00",
+            "timeZone": "Волгоградский час (ВГЗ)",
+            "location": "masterской Фонарь",
+            "tariffs": [
+              {"label": "общий билет на двоих", "amountMinor": 1600, "currency": "RUB", "condition": "целой суммой в копейках"}
+            ]
+          },
+          "elapsedMs": 1079.144,
+          "matches": {"date": true, "location": false, "tariffs": false, "time": true, "timeZone": false, "title": true},
+          "amountsMatch": false,
+          "needsClarification": ["timeZone"],
+          "clarificationsMatch": false
+        },
+        "rules": {
+          "card": {
+            "title": "Слушать вдвоём",
+            "date": "2027-02-26",
+            "time": "20:00",
+            "timeZone": "Europe/Volgograd",
+            "location": "",
+            "tariffs": [
+              {"label": "Общий", "amountMinor": 160000, "currency": "RUB", "condition": ""}
+            ]
+          },
+          "elapsedMs": 0.683,
+          "matches": {"date": true, "location": false, "tariffs": false, "time": true, "timeZone": true, "title": true},
+          "amountsMatch": true,
+          "needsClarification": ["location"],
+          "clarificationsMatch": false
+        }
+      }
+    },
+    {
+      "group": "additional",
+      "id": "two-dates-one-start",
+      "methods": {
+        "model": {
+          "card": {
+            "title": "Возвращаемся к хобби",
+            "date": "2027-03-03",
+            "time": "18:00",
+            "timeZone": "Москва",
+            "location": "зал \"Глина\"",
+            "tariffs": [
+              {"label": "700 рублей", "amountMinor": 700, "currency": "RUB", "condition": "18:00"}
+            ]
+          },
+          "elapsedMs": 903.511,
+          "matches": {"date": false, "location": false, "tariffs": false, "time": true, "timeZone": false, "title": true},
+          "amountsMatch": false,
+          "needsClarification": ["timeZone"],
+          "clarificationsMatch": false
+        },
+        "rules": {
+          "card": {
+            "title": "",
+            "date": "",
+            "time": "18:00",
+            "timeZone": "",
+            "location": "",
+            "tariffs": [
+              {"label": "Общий", "amountMinor": 70000, "currency": "RUB", "condition": ""}
+            ]
+          },
+          "elapsedMs": 1.026,
+          "matches": {"date": true, "location": false, "tariffs": false, "time": true, "timeZone": false, "title": false},
+          "amountsMatch": true,
+          "needsClarification": ["title", "date", "timeZone", "location"],
+          "clarificationsMatch": false
+        }
+      }
+    },
+    {
+      "group": "additional",
+      "id": "old-price-only",
+      "methods": {
+        "model": {
+          "card": {
+            "title": "Время для себя",
+            "date": "2027-03-12",
+            "time": "10:30",
+            "timeZone": "Волгоград",
+            "location": "",
+            "tariffs": [
+              {"label": "800 рублей", "amountMinor": 800, "currency": "RUB", "condition": "В прошлом сезоне"}
+            ]
+          },
+          "elapsedMs": 841.94,
+          "matches": {"date": true, "location": false, "tariffs": false, "time": true, "timeZone": false, "title": true},
+          "amountsMatch": false,
+          "needsClarification": ["timeZone", "location"],
+          "clarificationsMatch": false
+        },
+        "rules": {
+          "card": {
+            "title": "Время для себя",
+            "date": "2027-03-12",
+            "time": "10:30",
+            "timeZone": "",
+            "location": "Онлайн",
+            "tariffs": []
+          },
+          "elapsedMs": 1.19,
+          "matches": {"date": true, "location": true, "tariffs": true, "time": true, "timeZone": false, "title": true},
+          "amountsMatch": true,
+          "needsClarification": ["timeZone", "tariffs"],
+          "clarificationsMatch": false
+        }
+      }
+    },
+    {
+      "group": "additional",
+      "id": "venue-and-zone-pending",
+      "methods": {
+        "model": {
+          "card": {
+            "title": "Открытая встреча «Маленькие привычки»",
+            "date": "2027-03-20",
+            "time": "14:00",
+            "timeZone": "не согласован",
+            "location": "Луч",
+            "tariffs": [
+              {"label": "Билет", "amountMinor": 1100, "currency": "RUB", "condition": "all"}
+            ]
+          },
+          "elapsedMs": 874.012,
+          "matches": {"date": true, "location": false, "tariffs": false, "time": true, "timeZone": false, "title": false},
+          "amountsMatch": false,
+          "needsClarification": ["timeZone"],
+          "clarificationsMatch": false
+        },
+        "rules": {
+          "card": {
+            "title": "Маленькие привычки",
+            "date": "2027-03-20",
+            "time": "14:00",
+            "timeZone": "",
+            "location": "",
+            "tariffs": [
+              {"label": "Общий", "amountMinor": 110000, "currency": "RUB", "condition": "Для всех участников"}
+            ]
+          },
+          "elapsedMs": 0.503,
+          "matches": {"date": true, "location": true, "tariffs": false, "time": true, "timeZone": true, "title": true},
+          "amountsMatch": true,
+          "needsClarification": ["timeZone", "location"],
+          "clarificationsMatch": true
+        }
+      }
+    }
+  ]
+}
