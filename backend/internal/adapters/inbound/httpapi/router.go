@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"strings"
 
+	"sii.local/announcement/internal/domain/event"
 	"sii.local/announcement/internal/usecase/eventflow"
 )
 
@@ -25,6 +26,7 @@ func New(service *eventflow.Service) http.Handler {
 	mux.HandleFunc("POST /api/events", a.create)
 	mux.HandleFunc("GET /api/events/{id}", a.get)
 	mux.HandleFunc("PUT /api/events/{id}/draft", a.update)
+	mux.HandleFunc("POST /api/events/{id}/preview", a.preview)
 	mux.HandleFunc("POST /api/events/{id}/extract", a.extract)
 	mux.HandleFunc("POST /api/events/{id}/publish", a.publish)
 	mux.HandleFunc("GET /api/events/{id}/image", a.privateImage)
@@ -42,25 +44,41 @@ func (a api) get(w http.ResponseWriter, r *http.Request) {
 	respond(w, view, err)
 }
 
-func (a api) update(w http.ResponseWriter, r *http.Request) {
+func readCard(w http.ResponseWriter, r *http.Request) (event.Card, int, bool) {
 	var input struct {
 		Revision int        `json:"revision"`
 		Card     *draftCard `json:"card"`
 	}
 	if !readJSON(w, r, &input) {
-		return
+		return event.Card{}, 0, false
 	}
 	if input.Revision < 1 || input.Card == nil {
 		writeError(w, 400, "Нужны ревизия и карточка мероприятия")
-		return
+		return event.Card{}, 0, false
 	}
 	card, ok := input.Card.card()
 	if !ok {
 		writeError(w, 422, "Укажите сумму для каждого тарифа. Для бесплатного участия укажите 0")
+	}
+	return card, input.Revision, ok
+}
+
+func (a api) update(w http.ResponseWriter, r *http.Request) {
+	card, revision, ok := readCard(w, r)
+	if !ok {
 		return
 	}
-	view, err := a.service.Update(r.Context(), r.PathValue("id"), bearer(r), input.Revision, card)
+	view, err := a.service.Update(r.Context(), r.PathValue("id"), bearer(r), revision, card)
 	respond(w, view, err)
+}
+
+func (a api) preview(w http.ResponseWriter, r *http.Request) {
+	card, revision, ok := readCard(w, r)
+	if !ok {
+		return
+	}
+	previews, err := a.service.Preview(r.Context(), r.PathValue("id"), bearer(r), revision, card)
+	respond(w, previews, err)
 }
 
 func (a api) extract(w http.ResponseWriter, r *http.Request) {
