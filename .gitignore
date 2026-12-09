@@ -1,0 +1,4 @@
+.etask/state.json
+.etask/runs/
+node_modules/
+dist/

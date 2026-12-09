@@ -1,0 +1,13 @@
+{
+  "name": "sii-event-announcement",
+  "private": true,
+  "scripts": {
+    "test": "npm run test:contract && npm run test:unit && npm run test:integration && npm run test:e2e",
+    "test:contract": "node --test tests/contract/announcement.test.mjs",
+    "test:unit": "go -C backend test ./internal/domain/... ./internal/usecase/... && npm --prefix frontend run test:unit",
+    "test:integration": "go -C backend test ./test/integration/...",
+    "test:e2e": "npm --prefix frontend run test:e2e",
+    "lint": "go -C backend vet ./... && npm --prefix frontend run lint",
+    "build": "go -C backend build ./... && npm --prefix frontend run build"
+  }
+}
