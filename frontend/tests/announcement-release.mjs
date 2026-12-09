@@ -4,7 +4,7 @@ import { createServer } from 'node:http'
 
 async function createInEditor(page, origin, text, cover) {
   await page.goto(origin)
-  await page.getByLabel('Исходный текст', { exact: true }).fill(text)
+  await page.getByLabel('Текст анонса', { exact: true }).fill(text)
   await page.getByLabel('Обложка', { exact: true }).setInputFiles(cover)
   const [submitted, draft] = await Promise.all([
     page.waitForResponse(response => response.url() === origin + '/api/events' && response.request().method() === 'POST'),
@@ -12,7 +12,7 @@ async function createInEditor(page, origin, text, cover) {
       const url = new URL(response.url())
       return url.origin === origin && /^\/api\/events\/[^/]+$/.test(url.pathname) && response.request().method() === 'GET'
     }),
-    page.getByRole('button', { name: 'Подготовить анонс', exact: true }).click(),
+    page.getByRole('button', { name: 'Подготовить черновик', exact: true }).click(),
   ])
   assert.equal(submitted.status(), 201)
   assert.equal(draft.status(), 200)

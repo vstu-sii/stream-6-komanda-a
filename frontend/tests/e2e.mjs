@@ -131,7 +131,10 @@ await withStudio(async (browser, origin) => {
   const publish = editor.getByRole('button', { name: 'Опубликовать страницу', exact: true })
 
   await editor.goto(origin)
-  await field('Исходный текст').waitFor()
+  const heading = editor.getByRole('heading', { name: 'Новый анонс', exact: true })
+  await heading.waitFor()
+  assert.equal(await heading.evaluate(element => getComputedStyle(element).textAlign), 'center')
+  assert.equal(await editor.getByText('Для черновика нужны текст и обложка.', { exact: true }).count(), 0)
   await editor.keyboard.press('Tab')
   assert.ok(await editor.evaluate(() => document.activeElement?.matches(':focus-visible') === true),
     'На стартовой странице клавиатура должна переводить фокус на элемент управления')
@@ -141,16 +144,30 @@ await withStudio(async (browser, origin) => {
   await checkWidth(editor)
   await screenshot(editor, 'create-mobile')
   await editor.setViewportSize(desktop)
-  await editor.getByRole('button', { name: 'Подготовить анонс' }).click()
-  await editor.getByRole('alert').filter({ hasText: 'Добавьте исходный текст и обложку мероприятия.' }).waitFor()
-  await field('Исходный текст').fill(original.sourceText)
+  const create = editor.getByRole('button', { name: 'Подготовить черновик', exact: true })
+  await create.click()
+  await editor.getByRole('alert').filter({ hasText: 'Вставьте текст анонса.' }).waitFor()
+  assert.ok(await field('Текст анонса').evaluate(element => element === document.activeElement))
+  await field('Текст анонса').fill(original.sourceText)
+  await create.click()
+  await editor.getByRole('alert').filter({ hasText: 'Добавьте обложку мероприятия.' }).waitFor()
   await field('Обложка').setInputFiles(path.join(fixtures, examples.image))
-  await clickRequest(editor, 'Подготовить анонс', 'POST', '/api/events', 201)
+  const errorsBeforeRetry = errors.length
+  await editor.route('**/api/events', route => route.fulfill({
+    status: 503, json: { error: 'Сервис временно недоступен.' },
+  }), { times: 1 })
+  await create.click()
+  await editor.getByRole('alert').filter({ hasText: 'Сервис временно недоступен.' }).waitFor()
+  assert.deepEqual(errors.splice(errorsBeforeRetry), ['503 /api/events'])
+  assert.equal(await field('Текст анонса').inputValue(), original.sourceText)
+  await clickRequest(editor, 'Подготовить черновик', 'POST', '/api/events', 201)
   await editor.waitForURL(/\/editor\/[a-zA-Z0-9_-]+$/)
   const editorURL = new URL(editor.url())
   const id = editorURL.pathname.split('/').pop()
   const api = '/api/events/' + id
   const publicURL = origin + '/events/' + id
+  await field('Название мероприятия').waitFor()
+  await editor.reload()
   await field('Название мероприятия').waitFor()
   assert.equal(await field('Название мероприятия').inputValue(), original.expectedConfirmed.title)
   assert.equal(await field('Дата').inputValue(), '2026-12-18')

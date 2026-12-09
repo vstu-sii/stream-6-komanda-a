@@ -13,13 +13,13 @@ export function Router() {
   } else {
     page = <main className="notice-page"><h1>Страница не найдена</h1><a href="/">Открыть редактор</a></main>
   }
-  return <>
+  return <div className={path === '/' ? 'studio-create' : undefined}>
     <header className="masthead">
       <div className="masthead-inner">
         <a className="wordmark" href="/" aria-label="Тираж — главная"><span className="print-mark" aria-hidden="true"><i /><i /><i /></span>Тираж</a>
-        <span className="masthead-section">{isPublic ? 'Страница мероприятия' : 'Студия анонсов'}</span>
+        {path !== '/' && <span className="masthead-section">{isPublic ? 'Страница мероприятия' : 'Студия анонсов'}</span>}
       </div>
     </header>
     {page}
-  </>
+  </div>
 }
