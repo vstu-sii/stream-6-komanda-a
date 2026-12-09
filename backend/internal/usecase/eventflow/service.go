@@ -160,6 +160,15 @@ func (s *Service) Get(ctx context.Context, id, token string) (View, error) {
 	return s.view(record), nil
 }
 
+func (s *Service) Preview(ctx context.Context, id, token string, revision int, card event.Card) ([]event.Preview, error) {
+	record, err := s.editable(ctx, id, token, revision)
+	if err != nil {
+		return nil, err
+	}
+	record.Card = card
+	return s.view(record).Previews, nil
+}
+
 func (s *Service) Update(ctx context.Context, id, token string, revision int, card event.Card) (View, error) {
 	record, err := s.editable(ctx, id, token, revision)
 	if err != nil {

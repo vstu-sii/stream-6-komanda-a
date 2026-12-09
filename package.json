@@ -4,10 +4,10 @@
   "scripts": {
     "test": "npm run test:contract && npm run test:unit && npm run test:integration && npm run test:e2e",
     "test:contract": "node --test tests/contract/announcement.test.mjs",
-    "test:unit": "go -C backend test ./internal/...",
+    "test:unit": "go -C backend test ./internal/... && npm --prefix frontend test",
     "test:integration": "go -C backend test ./test/integration/...",
-    "test:e2e": "go -C backend test -count=1 ./test/e2e/...",
-    "lint": "go -C backend vet ./...",
-    "build": "go -C backend build ./..."
+    "test:e2e": "go -C backend test -count=1 ./test/e2e/... && npm --prefix frontend run test:e2e",
+    "lint": "go -C backend vet ./... && npm --prefix frontend run lint",
+    "build": "go -C backend build ./... && npm --prefix frontend run build"
   }
 }
