@@ -1,0 +1,98 @@
+{
+  "origin": "synthetic",
+  "image": "cover.png",
+  "profileIds": [
+    "tg-demo",
+    "vk-demo",
+    "mail-demo",
+    "digest-demo",
+    "calendar-demo"
+  ],
+  "cases": [
+    {
+      "id": "ordinary",
+      "sourceText": "Мастерская «Ритм недели» пройдёт 14 декабря 2026 года в 18:30 по волгоградскому времени. Встречаемся в учебной студии, зал «Маяк». Стоимость участия для всех — 1 200 ₽.",
+      "needsClarification": [],
+      "expectedConfirmed": {
+        "title": "Ритм недели",
+        "date": "2026-12-14",
+        "time": "18:30",
+        "timeZone": "Europe/Volgograd",
+        "location": "Учебная студия, зал «Маяк»",
+        "tariffs": [
+          {
+            "label": "Общий",
+            "amountMinor": 120000,
+            "currency": "RUB",
+            "condition": "Для всех участников"
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-prices",
+      "sourceText": "18 декабря 2026 года в 19:00 по волгоградскому времени — групповая встреча «Просить о поддержке». Место — учебная студия, зал «Круг». Для участников без студенческой льготы общий тариф — 2 500 ₽. Студенческий тариф — 2 000 ₽ при предъявлении студенческого билета.",
+      "needsClarification": [],
+      "expectedConfirmed": {
+        "title": "Просить о поддержке",
+        "date": "2026-12-18",
+        "time": "19:00",
+        "timeZone": "Europe/Volgograd",
+        "location": "Учебная студия, зал «Круг»",
+        "tariffs": [
+          {
+            "label": "Общий",
+            "amountMinor": 250000,
+            "currency": "RUB",
+            "condition": "Для участников без студенческой льготы"
+          },
+          {
+            "label": "Студенческий",
+            "amountMinor": 200000,
+            "currency": "RUB",
+            "condition": "При предъявлении студенческого билета"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reschedule",
+      "publicPath": "/events/vremya-na-otdyh",
+      "previousPublished": {
+        "title": "Как выделить время на отдых",
+        "date": "2026-12-12",
+        "time": "16:00",
+        "timeZone": "Europe/Volgograd",
+        "location": "Учебная студия, зал «Лён»",
+        "tariffs": [
+          {
+            "label": "Общий",
+            "amountMinor": 150000,
+            "currency": "RUB",
+            "condition": "Для всех участников"
+          }
+        ]
+      },
+      "sourceText": "Переносим встречу «Как выделить время на отдых» с 12 декабря на следующие выходные: в субботу или воскресенье — день уточним. Начало по-прежнему в 16:00 по волгоградскому времени, учебная студия, зал «Лён». Общий тариф для всех участников прежний — 1 500 ₽.",
+      "needsClarification": [
+        "date"
+      ],
+      "clarificationText": "Подтверждаю новую дату встречи «Как выделить время на отдых»: воскресенье, 20 декабря 2026 года, 16:00 по волгоградскому времени. Место и стоимость прежние.",
+      "expectedConfirmed": {
+        "title": "Как выделить время на отдых",
+        "date": "2026-12-20",
+        "time": "16:00",
+        "timeZone": "Europe/Volgograd",
+        "location": "Учебная студия, зал «Лён»",
+        "tariffs": [
+          {
+            "label": "Общий",
+            "amountMinor": 150000,
+            "currency": "RUB",
+            "condition": "Для всех участников"
+          }
+        ]
+      }
+    }
+  ]
+}
