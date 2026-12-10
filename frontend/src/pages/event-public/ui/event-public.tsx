@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, CalendarDays, Clock3, MapPin } from 'lucide-react'
+import { ArrowRight, CalendarDays, Clock3, MapPin } from 'lucide-react'
 import { displayPrice, getPublicEvent, publicCoverURL, type Card } from '@/entities/event'
 import { HttpError } from '@/shared/api'
 import './event-public.css'
@@ -25,44 +25,67 @@ export function EventPublic({ id }: { id: string }) {
   }, [result])
 
   if (result.state !== 'ready') {
-    return <main className="notice-page" aria-live="polite">
-      {result.state === 'loading' && <p>Загружаем мероприятие…</p>}
-      {result.state === 'missing' && <><h1>Событие пока недоступно</h1><p>Проверьте ссылку или вернитесь после публикации анонса.</p></>}
-      {result.state === 'failed' && <><h1>Не удалось открыть событие</h1><p>Проверьте соединение и попробуйте ещё раз.</p><button className="public-action" onClick={() => {
-        setResult({ state: 'loading' })
-        setAttempt(n => n + 1)
-      }}>Повторить</button></>}
+    return <main className="public-page" aria-live="polite">
+      <div className="studio-hero public-message">
+        {result.state === 'loading' && <p>Загружаем мероприятие…</p>}
+        {result.state === 'missing' && <>
+          <h1 className="studio-display">Событие пока недоступно</h1>
+          <p>Проверьте ссылку или вернитесь после публикации анонса.</p>
+        </>}
+        {result.state === 'failed' && <>
+          <h1 className="studio-display">Не удалось открыть событие</h1>
+          <p>Проверьте соединение и попробуйте ещё раз.</p>
+          <button type="button" className="public-action" onClick={() => {
+            setResult({ state: 'loading' })
+            setAttempt(n => n + 1)
+          }}>Повторить</button>
+        </>}
+      </div>
     </main>
   }
   const { card } = result
   const date = dates.format(new Date(card.date + 'T12:00:00Z'))
   return <main className="public-page">
     <article aria-labelledby="event-heading">
-      <header className="event-hero">
-        <div className="event-intro">
-          <div className="event-kicker"><CalendarDays size={17} aria-hidden="true" /> Мероприятие</div>
-          <h1 id="event-heading">{card.title}</h1>
-          <time dateTime={card.date}>{date}</time>
+      <header className="studio-hero public-hero">
+        <div className="public-intro">
+          <time className="studio-hero-tag public-date" dateTime={card.date}><CalendarDays size={16} aria-hidden="true" />{date}</time>
+          <h1 className="studio-display" id="event-heading">{card.title}</h1>
         </div>
-        <div className="event-cover"><img src={publicCoverURL(id)} alt={'Обложка мероприятия «' + card.title + '»'} /></div>
+        <PublicCover id={id} title={card.title} />
       </header>
-      <div className="event-details">
-        <section aria-labelledby="event-where">
-          <h2 id="event-where">Когда и где</h2>
-          <dl className="public-facts">
-            <div><dt><Clock3 size={18} aria-hidden="true" />Начало</dt><dd>{card.time} <small>{card.timeZone}</small></dd></div>
-            <div><dt><MapPin size={18} aria-hidden="true" />Место</dt><dd>{card.location}</dd></div>
-          </dl>
-        </section>
-        <section aria-labelledby="event-tariffs">
-          <h2 id="event-tariffs">Условия участия</h2>
-          <dl className="public-rates">{card.tariffs.map((item, index) => <div key={index}>
-            <dt>{item.label}{item.condition && <small>{item.condition}</small>}</dt>
-            <dd>{displayPrice(item.amountMinor)}</dd>
-          </div>)}</dl>
-        </section>
-      </div>
+      <section className="public-section" aria-labelledby="event-where">
+        <h2 id="event-where">Когда и где</h2>
+        <dl className="public-facts">
+          <div>
+            <dt><Clock3 size={17} aria-hidden="true" />Начало</dt>
+            <dd><time dateTime={card.time}>{card.time}</time><small>{card.timeZone}</small></dd>
+          </div>
+          <div>
+            <dt><MapPin size={17} aria-hidden="true" />Место</dt>
+            <dd>{card.location}</dd>
+          </div>
+        </dl>
+      </section>
+      <section className="public-section" aria-labelledby="event-tariffs">
+        <h2 id="event-tariffs">Условия участия</h2>
+        <dl className="public-rates">{card.tariffs.map((item, index) => <div key={index}>
+          <dt>{item.label}</dt>
+          <dd className="public-price">{displayPrice(item.amountMinor)}</dd>
+          {item.condition && <dd className="public-condition">{item.condition}</dd>}
+        </div>)}</dl>
+      </section>
     </article>
-    <footer className="public-footer"><a href="/">Подготовить свой анонс <ArrowUpRight size={15} aria-hidden="true" /></a></footer>
+    <footer className="public-footer"><a href="/">Подготовить свой анонс <ArrowRight size={16} aria-hidden="true" /></a></footer>
   </main>
+}
+
+function PublicCover({ id, title }: { id: string; title: string }) {
+  const [failed, setFailed] = useState(false)
+  return <div className="public-cover">
+    {failed ? <div className="public-cover-retry">
+      <p role="status">Обложка не загрузилась.</p>
+      <button type="button" className="public-action" onClick={() => setFailed(false)}>Загрузить обложку</button>
+    </div> : <img src={publicCoverURL(id)} alt={'Обложка мероприятия «' + title + '»'} onError={() => setFailed(true)} />}
+  </div>
 }

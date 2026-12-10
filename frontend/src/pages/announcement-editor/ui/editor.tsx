@@ -109,10 +109,10 @@ function Workspace({ initial }: { initial: EditorView }) {
 
   return (
     <main className="ae-page">
-      <header className="ae-hero">
+      <header className="studio-hero ae-hero">
         <div className="ae-identity">
-          <div className="ae-meta"><span className="ae-status">{status}</span><span>Версия {view.revision}</span></div>
-          <h1>{view.card.title.trim() || 'Анонс без названия'}</h1>
+          <div className="ae-meta"><span className="studio-hero-tag">{status}</span><span>Версия {view.revision}</span></div>
+          <h1 className="studio-display">{view.card.title.trim() || 'Анонс без названия'}</h1>
         </div>
         {cover && <img className="ae-hero-cover" src={cover} alt="Обложка мероприятия" />}
       </header>

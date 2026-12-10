@@ -14,11 +14,11 @@ export function Router() {
   } else {
     page = <main className="notice-page"><h1>Страница не найдена</h1><a href="/">Открыть редактор</a></main>
   }
-  return <div className={isEditor ? 'studio-wise studio-editor' : path === '/' ? 'studio-wise' : undefined}>
+  return <div className={route ? 'studio-wise studio-event' : path === '/' ? 'studio-wise' : undefined}>
     <header className="masthead">
       <div className="masthead-inner">
         <a className="wordmark" href="/" aria-label="Тираж — главная"><span className="print-mark" aria-hidden="true"><i /><i /><i /></span>Тираж</a>
-        {path !== '/' && <span className={isEditor ? 'studio-location' : 'masthead-section'}>
+        {path !== '/' && <span className={route ? 'studio-location' : 'masthead-section'}>
           {isEditor ? 'Редактор анонса' : isPublic ? 'Страница мероприятия' : 'Студия анонсов'}
         </span>}
       </div>

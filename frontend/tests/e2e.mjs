@@ -103,18 +103,34 @@ async function editWithDelayedPreview(page, api, price) {
   }
 }
 
+async function eventHeadingStyle(page) {
+  return page.getByRole('heading', { level: 1 }).evaluate(heading => {
+    const type = getComputedStyle(heading)
+    return {
+      family: type.fontFamily, weight: type.fontWeight, casing: type.textTransform,
+      background: getComputedStyle(heading.closest('header')).backgroundColor,
+    }
+  })
+}
+
 async function checkPublic(page, href, date, price) {
   await page.goto(href)
   await page.getByRole('heading', { name: original.expectedConfirmed.title, exact: true }).waitFor()
   const publishedDate = page.locator('time[datetime="' + date + '"]')
   await publishedDate.waitFor()
   assert.ok((await publishedDate.innerText()).includes('декабря'))
-  const content = compact(await page.getByRole('main').innerText())
+  const where = page.getByRole('region', { name: 'Когда и где' })
+  for (const field of ['time', 'timeZone', 'location']) {
+    await where.getByText(original.expectedConfirmed[field], { exact: true }).waitFor()
+  }
+  const content = compact(await page.getByRole('region', { name: 'Условия участия' }).innerText())
   for (const detail of [price + '₽', '2000₽', 'Студенческий', 'студенческогобилета']) {
     assert.ok(content.toLowerCase().includes(detail.toLowerCase()), 'Публичная карточка: ' + detail)
   }
   await page.waitForFunction(() => Array.from(document.images)
     .some(img => img.src.includes('/api/public/events/') && img.complete && img.naturalWidth > 0))
+  const cover = page.getByRole('img', { name: /Обложка мероприятия/ })
+  assert.equal(await cover.evaluate(img => getComputedStyle(img).objectFit), 'contain')
   assert.equal(page.url(), href)
   await checkWidth(page)
 }
@@ -239,6 +255,8 @@ await withStudio(async (browser, origin) => {
   await link.waitFor()
   assert.equal(new URL(await link.getAttribute('href'), origin).href, publicURL)
   await checkPublic(visitor, publicURL, '2026-12-18', '2500')
+  assert.deepEqual(await eventHeadingStyle(visitor), await eventHeadingStyle(editor),
+    'Заголовок и фон публичной карточки должны совпадать с темой редактора')
 
   await editor.reload()
   await field('Дата').waitFor()
@@ -283,11 +301,22 @@ await withStudio(async (browser, origin) => {
   await checkWidth(visitor)
   await screenshot(visitor, 'public-desktop')
   const publicAPI = origin + '/api/public/events/' + id
-  await visitor.route(publicAPI, route => route.abort('failed'), { times: 1 })
-  await visitor.reload()
+  const answer = Promise.withResolvers()
+  await visitor.route(publicAPI, async route => { await answer.promise; await route.abort('failed') }, { times: 1 })
+  try {
+    await visitor.reload({ waitUntil: 'domcontentloaded' })
+    await visitor.getByText('Загружаем мероприятие…', { exact: true }).waitFor()
+  } finally { answer.resolve() }
   await visitor.getByRole('heading', { name: 'Не удалось открыть событие' }).waitFor()
   await visitor.getByRole('button', { name: 'Повторить' }).click()
   await visitor.getByRole('heading', { name: original.expectedConfirmed.title, exact: true }).waitFor()
+  await visitor.route(publicAPI + '/image', route => route.abort('failed'), { times: 1 })
+  await visitor.reload()
+  await visitor.getByText('Обложка не загрузилась.', { exact: true }).waitFor()
+  await visitor.getByRole('region', { name: 'Условия участия' }).waitFor()
+  await visitor.getByRole('button', { name: 'Загрузить обложку' }).press('Enter')
+  await visitor.waitForFunction(() => document.querySelector('.public-cover img')?.naturalWidth > 0)
+  assert.equal(await visitor.getByRole('link', { name: 'Подготовить свой анонс' }).getAttribute('href'), '/')
   await editor.close()
   const reopened = await editorContext.newPage()
   watchPage(reopened, errors)
