@@ -53,3 +53,38 @@ h1,h2,h3,p { overflow-wrap: break-word; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }
 }
+
+.studio-create {
+  --draft-width: min(776px, calc(100% - 72px));
+  --forest: #163300;
+  --lime: #9fe870;
+  --linen: #e2f6d5;
+  --fog: #e8ebe6;
+  --slate: #5c6358;
+  min-height: 100vh;
+  background: white;
+  color: #454745;
+}
+
+.studio-create .masthead { background: white; border-color: var(--fog); }
+.studio-create .masthead-inner { width: var(--draft-width); min-height: 64px; }
+.studio-create .wordmark {
+  gap: 9px; color: var(--forest); border-radius: 6px; padding: 2px 3px;
+  font: 900 29px/1 var(--sans); letter-spacing: -.045em;
+}
+.studio-create .wordmark:hover, .studio-create .wordmark:focus-visible { background: var(--linen); border-color: var(--forest); }
+.studio-create .wordmark:active { background: #cde7bc; border-color: var(--forest); }
+.studio-create .print-mark { width: 25px; height: 27px; align-items: flex-end; gap: 2px; }
+.studio-create .print-mark i { width: 6px; height: 18px; margin: 0; background: var(--forest); }
+.studio-create .print-mark i:nth-child(2) { height: 21px; }
+.studio-create .print-mark i:nth-child(3) { height: 24px; }
+.studio-create :is(button, a, input, textarea):focus-visible { border-color: var(--forest); box-shadow: none; }
+@media (max-width: 650px) {
+  .studio-create { --draft-width: calc(100% - 32px); }
+  .studio-create .masthead-inner { min-height: 51px; }
+  .studio-create .wordmark { font-size: 25px; }
+  .studio-create .print-mark { transform: scale(.85) skewY(-12deg); transform-origin: left center; margin-right: -3px; }
+}
+@media (forced-colors: active) {
+  .studio-create :is(button, a, input, textarea):focus-visible { border-color: Highlight; }
+}
