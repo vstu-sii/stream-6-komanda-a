@@ -45,6 +45,7 @@ export async function checkAnnouncementRelease(browser, origin, ordinary, cover,
     assert.deepEqual(blocked.view.card, ordinary.expectedConfirmed)
     assert.deepEqual(blocked.view.needsClarification, ['sourceLink'])
     await editor.getByRole('region', { name: 'Карточка мероприятия' }).getByText('Проверьте ссылку из исходного текста и сохраните карточку').waitFor()
+    await editor.getByRole('tab', { name: 'Предпросмотр' }).click()
     const publish = editor.getByRole('button', { name: 'Опубликовать страницу', exact: true })
     assert.ok(await publish.isDisabled())
     assert.deepEqual(blocked.view.previews.map(preview => preview.id).sort(), [...profileIDs].sort())
@@ -67,6 +68,7 @@ export async function checkAnnouncementRelease(browser, origin, ordinary, cover,
 
     const clean = await createInEditor(editor, origin, ordinary.sourceText, cover)
     assert.deepEqual(clean.view.needsClarification, [])
+    await editor.getByRole('tab', { name: 'Предпросмотр' }).click()
     const [released] = await Promise.all([
       editor.waitForResponse(response => response.url() === clean.url + '/publish' && response.request().method() === 'POST'),
       publish.click(),
