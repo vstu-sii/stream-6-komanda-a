@@ -1,4 +1,4 @@
-.draft-create { width: var(--draft-width); margin-inline: auto; padding: clamp(24px, 3.2vw, 46px) 0 42px; }
+.draft-create { width: var(--studio-width); margin-inline: auto; padding: clamp(24px, 3.2vw, 46px) 0 42px; }
 .draft-create h1 {
   margin: 0; text-align: center; color: var(--forest);
   font: 900 clamp(56px, 8.6vw, 94px)/1.03 var(--sans); letter-spacing: -.04em; text-transform: uppercase;

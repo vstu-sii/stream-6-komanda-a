@@ -55,7 +55,7 @@ h1,h2,h3,p { overflow-wrap: break-word; }
 }
 
 .studio-wise {
-  --draft-width: min(776px, calc(100% - 72px));
+  --studio-width: min(776px, calc(100% - 72px));
   --forest: #163300;
   --lime: #9fe870;
   --linen: #e2f6d5;
@@ -67,7 +67,7 @@ h1,h2,h3,p { overflow-wrap: break-word; }
 }
 
 .studio-wise .masthead { background: white; border-color: var(--fog); }
-.studio-wise .masthead-inner { width: var(--draft-width); min-height: 64px; }
+.studio-wise .masthead-inner { width: var(--studio-width); min-height: 64px; }
 .studio-wise .wordmark {
   gap: 9px; color: var(--forest); border-radius: 6px; padding: 2px 3px;
   font: 900 29px/1 var(--sans); letter-spacing: -.045em;
@@ -79,10 +79,21 @@ h1,h2,h3,p { overflow-wrap: break-word; }
 .studio-wise .print-mark i:nth-child(2) { height: 21px; }
 .studio-wise .print-mark i:nth-child(3) { height: 24px; }
 .studio-wise :is(button, a, input, textarea):focus-visible { border-color: var(--forest); box-shadow: none; }
-.studio-editor { --draft-width: min(936px, calc(100% - 72px)); }
+.studio-event { --studio-width: min(936px, calc(100% - 72px)); }
 .studio-location { margin-left: auto; font-size: .875rem; font-weight: 600; color: var(--slate); }
+.studio-hero { padding: clamp(23px, 3vw, 36px); border-radius: 28px; background: var(--forest); color: white; }
+.studio-display {
+  margin: 0; font: 900 clamp(38px, 4.7vw, 62px)/1.01 var(--sans);
+  letter-spacing: -.045em; overflow-wrap: anywhere; text-transform: uppercase;
+}
+.studio-hero-tag {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px;
+  background: var(--lime); color: var(--forest); border-radius: 99px; font-weight: 700;
+}
 @media (max-width: 650px) {
-  .studio-wise { --draft-width: calc(100% - 32px); }
+  .studio-wise { --studio-width: calc(100% - 32px); }
+  .studio-hero { padding: 16px 18px 20px; border-radius: 20px; }
+  .studio-display { font-size: clamp(27px, 8.5vw, 46px); }
   .studio-wise .masthead-inner { min-height: 51px; }
   .studio-wise .wordmark { font-size: 25px; }
   .studio-wise .print-mark { transform: scale(.85) skewY(-12deg); transform-origin: left center; margin-right: -3px; }
