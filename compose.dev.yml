@@ -1,0 +1,30 @@
+services:
+  api:
+    image: golang:1.24-bookworm
+    working_dir: /app
+    command: ["go", "run", "./cmd/server", "-addr", "0.0.0.0:8080", "-db", "/data/events.sqlite", "-public-base", "http://127.0.0.1:5173"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./backend:/app:ro
+      - event_data:/data
+      - go_modules:/go/pkg/mod
+      - go_cache:/root/.cache/go-build
+  web:
+    image: node:22-bookworm
+    working_dir: /app
+    command: ["sh", "-ec", "npm ci && exec npm run dev -- --host 0.0.0.0 --port 5173 --strictPort"]
+    depends_on:
+      - api
+    environment:
+      SII_API_ORIGIN: http://api:8080
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/app:ro
+      - node_modules:/app/node_modules
+volumes:
+  event_data:
+  node_modules:
+  go_modules:
+  go_cache:
