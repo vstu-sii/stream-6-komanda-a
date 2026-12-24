@@ -1,0 +1,22 @@
+@startuml
+hide circle
+entity "events" as events {
+  *id : TEXT <<PK>>
+  --
+  *key_hash : BLOB
+  *revision : INTEGER
+  *published_revision : INTEGER
+  *source : TEXT
+  *draft : TEXT
+  published : TEXT
+  *review_source : INTEGER
+  *image : BLOB
+  *mime : TEXT
+}
+note right of events
+  draft и published содержат JSON карточки.
+  Внутри карточки — массив тарифов.
+  До выпуска published пуст, published_revision = 0.
+  Номер публикации не превышает revision.
+end note
+@enduml

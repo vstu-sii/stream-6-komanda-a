@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+skinparam shadowing false
+actor "Организатор" as Owner
+actor "Посетитель" as Visitor
+rectangle "Тираж" {
+  rectangle "Браузер\nReact + TypeScript\nредактор и страница" as UI
+  rectangle "Go HTTP API\nправила, проверка и выпуск" as API
+  database "SQLite\nчерновик, снимок и обложка" as DB
+}
+Owner --> UI : Изменяет карточку
+Visitor --> UI : Читает страницу
+UI --> API : HTTP, JSON и multipart
+API --> DB : SQL с проверкой ревизии
+rectangle "Локальный эксперимент" {
+  rectangle "cmd/evaluate" as Eval
+  rectangle "llama-server / Qwen" as Model
+}
+Eval --> Model : HTTP к localhost при включении модели
+note bottom of Eval
+  Работает на учебных данных.
+  Эксперимент не пишет в SQLite.
+end note
+@enduml
