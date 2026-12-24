@@ -1,0 +1,15 @@
+@startuml
+left to right direction
+skinparam shadowing false
+actor "Организатор" as Owner
+actor "Посетитель" as Visitor
+rectangle "Тираж\nСистема подготовки анонса" as Studio
+Owner --> Studio : Текст и обложка,\nправки и подтверждение
+Studio --> Owner : Карточка, пять вариантов\nи постоянная ссылка
+Visitor --> Studio : Открывает адрес события
+Studio --> Visitor : Выпущенные сведения и обложка
+note bottom of Studio
+  Отправка на площадки требует
+  отдельной интеграции.
+end note
+@enduml
