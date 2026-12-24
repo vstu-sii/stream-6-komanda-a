@@ -1,0 +1,29 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+actor "Организатор" as Owner
+actor "Посетитель" as Visitor
+rectangle "Тираж" {
+  usecase "UC-1\nОбъявить встречу" as NewEvent
+  usecase "UC-2\nУказать два тарифа\nи условие скидки" as Prices
+  usecase "UC-3\nПеренести встречу" as Move
+  usecase "Сверить пять вариантов" as Check
+  usecase "Выпустить страницу" as Release
+  usecase "Прочитать последнюю\nпубликацию" as Read
+}
+Owner --> NewEvent
+Owner --> Prices
+Owner --> Move
+NewEvent ..> Check : <<include>>
+NewEvent ..> Release : <<include>>
+Prices ..> NewEvent : <<extend>>\n[есть скидка]
+Move ..> Check : <<include>>
+Move ..> Release : <<include>>
+Visitor --> Read
+note bottom of Release
+  Требуются сохранённые данные
+  и подтверждённые условия.
+  При переносе адрес сохраняется.
+end note
+@enduml
